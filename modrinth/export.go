@@ -29,6 +29,12 @@ var exportCmd = &cobra.Command{
 			fmt.Println(err)
 			os.Exit(1)
 		}
+		for _, unsupported := range []string{"cleanroom", "lwjgl3ify"} {
+			if _, ok := pack.Versions[unsupported]; ok {
+				fmt.Printf("Modrinth (.mrpack) export is not supported for %s modpacks; use curseforge export instead\n", core.ComponentToFriendlyName(unsupported))
+				os.Exit(1)
+			}
+		}
 		index, err := pack.LoadIndex()
 		if err != nil {
 			fmt.Println(err)

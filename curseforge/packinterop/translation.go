@@ -69,7 +69,17 @@ type AddonFileReference struct {
 	OptionalDisabled bool
 }
 
-func WriteManifestFromPack(pack core.Pack, fileRefs []AddonFileReference, projectID uint32, out io.Writer) error {
+const DefaultLwjgl3ifyForgeVersion = "10.13.4.1614"
+
+type ManifestOptions struct {
+	ProjectID      uint32
+	ForgeVersion   string
+	JavaVersion    int
+	RecommendedRAM int
+	Patches        []string
+}
+
+func WriteManifestFromPack(pack core.Pack, fileRefs []AddonFileReference, opts ManifestOptions, out io.Writer) error {
 	files := make([]struct {
 		ProjectID uint32 `json:"projectID"`
 		FileID    uint32 `json:"fileID"`
@@ -104,22 +114,36 @@ func WriteManifestFromPack(pack core.Pack, fileRefs []AddonFileReference, projec
 			ID:      "quilt-" + quiltVersion,
 			Primary: true,
 		})
+	} else if cleanroomVersion, ok := pack.Versions["cleanroom"]; ok {
+		modLoaders = append(modLoaders, modLoaderDef{
+			ID:      "cleanroom-" + cleanroomVersion,
+			Primary: true,
+		})
+	} else if _, ok := pack.Versions["lwjgl3ify"]; ok {
+		forgeVer := opts.ForgeVersion
+		if forgeVer == "" {
+			forgeVer = DefaultLwjgl3ifyForgeVersion
+		}
+		modLoaders = append(modLoaders, modLoaderDef{
+			ID:      "forge-" + forgeVer,
+			Primary: true,
+		})
 	}
 
 	manifest := cursePackMeta{
-		Minecraft: struct {
-			Version    string         `json:"version"`
-			ModLoaders []modLoaderDef `json:"modLoaders"`
-		}{
-			Version:    pack.Versions["minecraft"],
-			ModLoaders: modLoaders,
+		Minecraft: curseMinecraftMeta{
+			Version:        pack.Versions["minecraft"],
+			ModLoaders:     modLoaders,
+			JavaVersion:    opts.JavaVersion,
+			RecommendedRAM: opts.RecommendedRAM,
+			Patches:        opts.Patches,
 		},
 		ManifestType:    "minecraftModpack",
 		ManifestVersion: 1,
 		NameInternal:    pack.Name,
 		Version:         pack.Version,
 		Author:          pack.Author,
-		ProjectID:       projectID,
+		ProjectID:       opts.ProjectID,
 		Files:           files,
 		Overrides:       "overrides",
 	}

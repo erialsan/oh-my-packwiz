@@ -146,6 +146,15 @@ var exportCmd = &cobra.Command{
 			}
 		}
 
+		patchResult, err := applyLoaderPatch(pack, &index, exp)
+		if err != nil {
+			_ = exp.Close()
+			_ = expFile.Close()
+			_ = os.Remove(fileName)
+			fmt.Println("Error applying loader patch: " + err.Error())
+			os.Exit(1)
+		}
+
 		manifestFile, err := exp.Create("manifest.json")
 		if err != nil {
 			_ = exp.Close()
@@ -154,7 +163,18 @@ var exportCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		err = packinterop.WriteManifestFromPack(pack, cfFileRefs, exportData.ProjectID, manifestFile)
+		manifestOpts := packinterop.ManifestOptions{
+			ProjectID:      exportData.ProjectID,
+			ForgeVersion:   exportData.ForgeVersion,
+			JavaVersion:    patchResult.JavaVersion,
+			RecommendedRAM: exportData.RecommendedRAM,
+			Patches:        patchResult.Patches,
+		}
+		if exportData.JavaVersion > 0 {
+			manifestOpts.JavaVersion = exportData.JavaVersion
+		}
+
+		err = packinterop.WriteManifestFromPack(pack, cfFileRefs, manifestOpts, manifestFile)
 		if err != nil {
 			_ = exp.Close()
 			_ = expFile.Close()

@@ -2,12 +2,17 @@ package packinterop
 
 import "strings"
 
+type curseMinecraftMeta struct {
+	Version        string         `json:"version"`
+	ModLoaders     []modLoaderDef `json:"modLoaders"`
+	JavaVersion    int            `json:"javaVersion,omitempty"`
+	RecommendedRAM int            `json:"recommendedRam,omitempty"`
+	Patches        []string       `json:"patches,omitempty"`
+}
+
 type cursePackMeta struct {
-	Minecraft struct {
-		Version    string         `json:"version"`
-		ModLoaders []modLoaderDef `json:"modLoaders"`
-	} `json:"minecraft"`
-	ManifestType    string `json:"manifestType"`
+	Minecraft       curseMinecraftMeta `json:"minecraft"`
+	ManifestType    string             `json:"manifestType"`
 	ManifestVersion uint32 `json:"manifestVersion"`
 	NameInternal    string `json:"name"`
 	Version         string `json:"version"`

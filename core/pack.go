@@ -204,6 +204,18 @@ func (pack Pack) GetCompatibleLoaders() (loaders []string) {
 	} else if _, hasForge := pack.Versions["forge"]; hasForge {
 		loaders = append(loaders, "forge")
 	}
+	if _, hasCleanroom := pack.Versions["cleanroom"]; hasCleanroom {
+		loaders = append(loaders, "cleanroom")
+		if !slices.Contains(loaders, "forge") {
+			loaders = append(loaders, "forge")
+		}
+	}
+	if _, hasLwjgl3ify := pack.Versions["lwjgl3ify"]; hasLwjgl3ify {
+		loaders = append(loaders, "lwjgl3ify")
+		if !slices.Contains(loaders, "forge") {
+			loaders = append(loaders, "forge")
+		}
+	}
 
 	// As far as I can tell purpur is backwards compatible with all these
 	if _, hasPurpur := pack.Versions["purpur"]; hasPurpur {
@@ -227,6 +239,12 @@ func (pack Pack) GetLoaders() (loaders []string) {
 	}
 	if _, hasForge := pack.Versions["forge"]; hasForge {
 		loaders = append(loaders, "forge")
+	}
+	if _, hasCleanroom := pack.Versions["cleanroom"]; hasCleanroom {
+		loaders = append(loaders, "cleanroom")
+	}
+	if _, hasLwjgl3ify := pack.Versions["lwjgl3ify"]; hasLwjgl3ify {
+		loaders = append(loaders, "lwjgl3ify")
 	}
 	if _, hasPurpur := pack.Versions["purpur"]; hasPurpur {
 		loaders = append(loaders, "purpur")

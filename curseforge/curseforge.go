@@ -232,10 +232,12 @@ func getSearchLoaderType(pack core.Pack) modloaderType {
 	_, hasQuilt := dependencies["quilt"]
 	_, hasForge := dependencies["forge"]
 	_, hasNeoForge := dependencies["neoforge"]
-	if hasFabric && !hasQuilt && !hasForge && !hasNeoForge {
+	_, hasCleanroom := dependencies["cleanroom"]
+	_, hasLwjgl3ify := dependencies["lwjgl3ify"]
+	if hasFabric && !hasQuilt && !hasForge && !hasNeoForge && !hasCleanroom && !hasLwjgl3ify {
 		return modloaderTypeFabric
 	}
-	if hasForge && !hasNeoForge && !hasFabric && !hasQuilt {
+	if (hasForge || hasCleanroom || hasLwjgl3ify) && !hasNeoForge && !hasFabric && !hasQuilt {
 		return modloaderTypeForge
 	}
 	// We can't filter by more than one loader: accept any and filter the response
@@ -475,7 +477,10 @@ func (u cfUpdater) DoUpdate(mods []*core.Mod, cachedState []interface{}) error {
 }
 
 type cfExportData struct {
-	ProjectID uint32 `mapstructure:"project-id"`
+	ProjectID      uint32 `mapstructure:"project-id"`
+	ForgeVersion   string `mapstructure:"forge-version"`
+	JavaVersion    int    `mapstructure:"java-version"`
+	RecommendedRAM int    `mapstructure:"recommended-ram"`
 }
 
 func (e cfExportData) ToMap() (map[string]interface{}, error) {

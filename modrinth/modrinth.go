@@ -76,6 +76,8 @@ var loaderFolders = map[string]string{
 	"fabric":     "mods",
 	"forge":      "mods",
 	"neoforge":   "mods",
+	"cleanroom":  "mods",
+	"lwjgl3ify":  "mods",
 	"liteloader": "mods",
 	"modloader":  "mods",
 	"rift":       "mods",
@@ -98,8 +100,10 @@ var loaderPreferenceList = []string{
 	// Prefer quilt versions over fabric versions
 	"quilt",
 	"fabric",
-	// Prefer neoforge versions over forge versions
+	// Prefer neoforge/cleanroom/lwjgl3ify versions over forge versions
 	"neoforge",
+	"cleanroom",
+	"lwjgl3ify",
 	"forge",
 	"liteloader",
 	"modloader",
@@ -133,7 +137,7 @@ var loaderPreferenceList = []string{
 // TODO: make abstracted from source backend
 var loaderCompatGroups = map[string][]string{
 	"fabric":     {"quilt"},
-	"forge":      {"neoforge"},
+	"forge":      {"neoforge", "cleanroom", "lwjgl3ify"},
 	"bukkit":     {"purpur", "paper", "spigot"},
 	"bungeecord": {"waterfall"},
 }

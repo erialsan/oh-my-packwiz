@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+  <groupId>com.cleanroommc</groupId>
+  <artifactId>cleanroom</artifactId>
+  <versioning>
+    <latest>0.7.20-alpha</latest>
+    <release>0.7.20-alpha</release>
+    <versions>
+      <version>0.3.16-alpha</version>
+      <version>0.4.0</version>
+      <version>0.7.19-alpha</version>
+      <version>0.7.20-alpha</version>
+    </versions>
+    <lastUpdated>20261211170427</lastUpdated>
+  </versioning>
+</metadata>

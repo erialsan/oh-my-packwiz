@@ -80,6 +80,20 @@ var modLoadersList = []ModLoaderComponent{
 		FriendlyName:      "Purpur Plugin loader",
 		VersionListGetter: FetchPurpur,
 	},
+	{
+		Name:         "cleanroom",
+		FriendlyName: "Cleanroom",
+		VersionListGetter: func(q VersionListQuery) (*ModLoaderVersions, error) {
+			return fetchMavenForExactMC(q, "1.12.2", "https://maven.cleanroommc.com/com/cleanroommc/cleanroom/maven-metadata.xml")
+		},
+	},
+	{
+		Name:         "lwjgl3ify",
+		FriendlyName: "LWJGL3ify",
+		VersionListGetter: func(q VersionListQuery) (*ModLoaderVersions, error) {
+			return fetchMavenForExactMC(q, "1.7.10", "https://nexus.gtnewhorizons.com/repository/public/com/github/GTNewHorizons/lwjgl3ify/maven-metadata.xml")
+		},
+	},
 }
 
 type PurpurMetadata struct {
@@ -161,6 +175,13 @@ func DoQuery(q VersionListQuery) (*ModLoaderVersions, error) {
 func fetchVersionsFromMaven(q VersionListQuery, url string) (*ModLoaderVersions, error) {
 	identity_function := func(version string) *string { return &version }
 	return fetchMavenWithFilterMap(q, url, identity_function)
+}
+
+func fetchMavenForExactMC(q VersionListQuery, requiredMC string, url string) (*ModLoaderVersions, error) {
+	if q.McVersion != requiredMC {
+		return nil, fmt.Errorf("%s only supports Minecraft %s (got %s)", q.Loader.FriendlyName, requiredMC, q.McVersion)
+	}
+	return fetchVersionsFromMaven(q, url)
 }
 
 func fetchForgeStyle(q VersionListQuery, url string) (*ModLoaderVersions, error) {

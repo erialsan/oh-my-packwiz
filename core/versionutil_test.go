@@ -35,6 +35,8 @@ func queryWithMock(t *testing.T, q VersionListQuery) *ModLoaderVersions {
 	registerMock("https://files.minecraftforge.net/maven/net/minecraftforge/forge/maven-metadata.xml", "forge.xml")
 	registerMock("https://maven.neoforged.net/releases/net/neoforged/forge/maven-metadata.xml", "neoforge_old.xml")
 	registerMock("https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml", "neoforge.xml")
+	registerMock("https://maven.cleanroommc.com/com/cleanroommc/cleanroom/maven-metadata.xml", "cleanroom.xml")
+	registerMock("https://nexus.gtnewhorizons.com/repository/public/com/github/GTNewHorizons/lwjgl3ify/maven-metadata.xml", "lwjgl3ify.xml")
 
 	versionData, err := DoQuery(q)
 
@@ -132,4 +134,22 @@ func TestNeoForge261snapshot6(t *testing.T) {
 	expectLatest(t, "neoforge", "26.1-snapshot-6", "26.1.0.0-alpha.10+snapshot-6")
 	expectValid(t, "neoforge", "26.1-snapshot-6", "26.1.0.0-alpha.9+snapshot-6")
 	expectInvalid(t, "neoforge", "26.1-snapshot-6", "26.1.0.0-alpha.11+snapshot-7")
+}
+
+func TestCleanroom1122(t *testing.T) {
+	expectLatest(t, "cleanroom", "1.12.2", "0.7.20-alpha")
+	expectValid(t, "cleanroom", "1.12.2", "0.4.0")
+
+	if _, err := DoQuery(MakeQuery(ModLoaders["cleanroom"], "1.20.1")); err == nil {
+		t.Fatal("expected error for unsupported Minecraft version on Cleanroom")
+	}
+}
+
+func TestLwjgl3ify1710(t *testing.T) {
+	expectLatest(t, "lwjgl3ify", "1.7.10", "3.1.1")
+	expectValid(t, "lwjgl3ify", "1.7.10", "3.0.39")
+
+	if _, err := DoQuery(MakeQuery(ModLoaders["lwjgl3ify"], "1.12.2")); err == nil {
+		t.Fatal("expected error for unsupported Minecraft version on LWJGL3ify")
+	}
 }
